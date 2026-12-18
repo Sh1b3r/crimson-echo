@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Crimson Echo — Acoustic Echolocation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="app">
+    <canvas id="sonar-canvas"></canvas>
+
+    <!-- Minimalist Tactical HUD -->
+    <header class="hud-top">
+      <div class="hud-group-hud-left">
+        <button id="btn-menu" class="hud-btn compact menu-btn" type="button" title="Main Menu [ESC]">
+          MENU
+        </button>
+        <div class="hud-divider"></div>
+        <button id="btn-sectors" class="hud-badge-btn" type="button" title="Open 50-Level Grid">
+          <span id="sector-label" class="hud-label">SECTOR</span>
+          <span id="level-indicator" class="hud-value">01 / 50</span>
+        </button>
+        <div class="hud-divider"></div>
+        <div class="hud-scan">
+          <div class="hud-scan-header">
+            <span id="level-name" class="hud-label">FIRST ECHO</span>
+            <span id="scan-percentage" class="hud-value accent">0%</span>
+          </div>
+          <div class="scan-bar-track">
+            <div id="scan-bar-fill" class="scan-bar-fill"></div>
+            <div class="scan-threshold-marker" title="75% Lock Threshold"></div>
+          </div>
+        </div>
+        <div class="hud-divider hide-mobile"></div>
+        <div class="hud-badge hide-mobile">
+          <span class="hud-label">TIME</span>
+          <span id="timer-display" class="hud-value">00.0s</span>
+        </div>
+        <div class="hud-divider hide-mobile"></div>
+        <div class="hud-badge hide-mobile">
+          <span class="hud-label">PULSES</span>
+          <span id="pulse-counter" class="hud-value">0 / 8</span>
+        </div>
+      </div>
+
+      <div class="hud-right-stack">
+        <div class="hud-group-hud-right">
+          <button id="btn-daily" class="hud-btn daily-btn" type="button" title="Daily Challenge">
+            <span id="daily-dot" class="status-dot"></span>
+            <span id="daily-label">DAILY</span>
+          </button>
+          <button id="btn-autopulse" class="hud-btn" type="button" aria-pressed="false" title="Toggle Low-Power Radar">
+            <span class="status-dot"></span>RADAR
+          </button>
+          <button id="btn-radar-cfg" class="hud-btn compact" type="button" aria-expanded="false" title="Configure Radar">
+            ⚙
+          </button>
+          <button id="btn-mute" class="hud-btn icon-btn" type="button" aria-pressed="false" title="Toggle Sound Effects">
+            SFX: ON
+          </button>
+        </div>
+
+        <!-- Radar Configuration Panel (directly underneath top-right panel) -->
+        <div id="radar-settings" class="radar-settings hidden">
+          <div class="radar-settings-row">
+            <span class="hud-label">INTERVAL</span>
+            <input id="radar-interval" type="range" min="0.8" max="3.5" step="0.1" value="2.0">
+            <span id="radar-interval-val" class="radar-val">2.0s</span>
+          </div>
+          <div class="radar-settings-row">
+            <span class="hud-label">POWER</span>
+            <input id="radar-power" type="range" min="35" max="85" step="5" value="58">
+            <span id="radar-power-val" class="radar-val">58%</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Screen Main Menu Overlay -->
+    <section id="main-menu" class="overlay-modal" aria-hidden="false">
+      <!-- Optional seamless loop background video (place assets/menu-bg.mp4 to activate) -->
+      <video id="menu-bg-video" class="menu-bg-video" autoplay muted loop playsinline>
+        <source src="assets/menu-bg.mp4" type="video/mp4">
+      </video>
+      <div class="menu-bg-vignette"></div>
+
+      <!-- Top-left Language Switcher inside Menu -->
+      <div class="menu-lang-bar">
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="ru" type="button">RU</button>
+        <button class="lang-btn" data-lang="ua" type="button">UA</button>
+        <button class="lang-btn" data-lang="es" type="button">ES</button>
+        <button class="lang-btn" data-lang="de" type="button">DE</button>
+      </div>
+
+      <!-- Top-right Account Bar inside Menu -->
+      <div class="menu-account-bar">
+        <span id="account-status" class="hud-label">GUEST</span>
+        <button id="btn-open-auth" class="hud-btn compact" type="button">SIGN IN / REGISTER</button>
+        <button id="btn-logout" class="hud-btn compact hidden" type="button">LOGOUT</button>
+      </div>
+
+      <!-- Screen 1: Classic Centered Game Title Menu -->
+      <div id="screen-home" class="title-screen">
+        <div class="title-sub accent">ACOUSTIC ECHOLOCATION</div>
+        <h1 class="title-logo">CRIMSON ECHO</h1>
+        <div class="title-buttons">
+          <button id="nav-levels" class="title-btn" type="button">LEVELS</button>
+          <button id="nav-daily" class="title-btn" type="button">DAILY</button>
+          <button id="nav-blitz" class="title-btn blitz-btn" type="button">BLITZ 60s</button>
+          <button id="nav-editor" class="title-btn" type="button">LEVEL EDITOR</button>
+          <button id="nav-records" class="title-btn" type="button">RECORDS</button>
+        </div>
+        <button id="btn-resume-game" class="hud-btn compact hidden" type="button">RESUME CURRENT SECTOR</button>
+      </div>
+
+      <!-- Screen 2: 50 Levels Grid with Star Counts -->
+      <div id="screen-levels" class="modal-card main-menu-card hidden">
+        <div class="menu-brand-row">
+          <div>
+            <div class="hud-label accent">CAMPAIGN SECTORS</div>
+            <h2 class="modal-title">50 LEVELS</h2>
+          </div>
+          <button class="hud-btn compact btn-back-home" type="button">← BACK</button>
+        </div>
+        <div id="sector-stats" class="sector-stats"></div>
+        <div id="sector-grid" class="sector-grid"></div>
+      </div>
+
+      <!-- Screen 3: Daily Challenge -->
+      <div id="screen-daily" class="modal-card daily-card hidden">
+        <div class="menu-brand-row">
+          <div>
+            <div class="hud-label accent" id="menu-daily-date">DAILY CONTRACT</div>
+            <h2 class="modal-title" id="menu-daily-name">---</h2>
+          </div>
+          <button class="hud-btn compact btn-back-home" type="button">← BACK</button>
+        </div>
+        <div class="daily-meta-row">
+          <div class="stat-box">
+            <span class="hud-label">STATUS</span>
+            <span id="menu-daily-status" class="hud-value">AVAILABLE</span>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">TODAY STARS</span>
+            <span id="menu-daily-stars" class="hud-value accent">☆☆☆</span>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">STREAK</span>
+            <span id="menu-daily-streak" class="hud-value">0 DAYS</span>
+          </div>
+        </div>
+        <p class="victory-desc">
+          A shared acoustic sector generated fresh every day. Register to post your fastest completion time to the database.
+        </p>
+        <button id="btn-start-daily" class="hud-btn primary" type="button">PLAY DAILY</button>
+      </div>
+
+      <!-- Screen 4: Speedrun Records Database / Leaderboard -->
+      <div id="screen-records" class="modal-card main-menu-card hidden">
+        <div class="menu-brand-row">
+          <div>
+            <div class="hud-label accent">FASTEST COMPLETION DATABASE</div>
+            <h2 class="modal-title">RECORDS</h2>
+          </div>
+          <button class="hud-btn compact btn-back-home" type="button">← BACK</button>
+        </div>
+
+        <div class="records-toolbar">
+          <label class="hud-label" for="records-filter">SECTOR:</label>
+          <select id="records-filter" class="records-select"></select>
+          <button id="btn-refresh-records" class="hud-btn compact" type="button">REFRESH</button>
+        </div>
+
+        <div id="records-auth-hint" class="records-hint">
+          Sign in or register to record your fastest times in the leaderboard database.
+        </div>
+
+        <div class="records-table-head">
+          <span>#</span>
+          <span>OPERATOR</span>
+          <span>SECTOR</span>
+          <span>TIME</span>
+          <span>PULSES</span>
+          <span>STARS</span>
+        </div>
+        <div class="records-list" id="records-list"></div>
+
+        <div class="achievements-section">
+          <div class="hud-label accent" id="achievements-header">ACHIEVEMENTS (0 / 8)</div>
+          <div class="achievements-grid" id="achievements-grid"></div>
+        </div>
+      </div>
+
+      <!-- Screen 5: Sign In / Register -->
+      <div id="screen-auth" class="modal-card auth-card hidden">
+        <div class="menu-brand-row">
+          <div>
+            <div class="hud-label accent">OPERATOR DATABASE</div>
+            <h2 id="auth-title" class="modal-title">REGISTER / SIGN IN</h2>
+          </div>
+          <button class="hud-btn compact btn-back-home" type="button">← BACK</button>
+        </div>
+
+        <div class="auth-mode-tabs">
+          <button id="auth-tab-register" class="menu-tab active" type="button">REGISTER</button>
+          <button id="auth-tab-login" class="menu-tab" type="button">SIGN IN</button>
+        </div>
+
+        <form id="auth-form" class="auth-form">
+          <label class="auth-field">
+            <span class="hud-label">USERNAME (3–20 CHARS)</span>
+            <input id="auth-username" type="text" maxlength="20" autocomplete="username" required>
+          </label>
+          <label class="auth-field">
+            <span class="hud-label">PASSWORD (MIN 4 CHARS)</span>
+            <input id="auth-password" type="password" minlength="4" maxlength="64" autocomplete="current-password" required>
+          </label>
+          <div id="auth-error" class="shape-feedback"></div>
+          <button id="btn-auth-submit" class="hud-btn primary" type="submit">CREATE ACCOUNT</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Achievement Unlock Toast -->
+    <div id="achievement-toast" class="achievement-toast hidden" role="status" aria-live="polite">
+      <span class="hud-label accent">ACHIEVEMENT UNLOCKED</span>
+      <strong id="ach-toast-title">---</strong>
+      <span id="ach-toast-desc" class="ach-toast-desc">---</span>
+    </div>
+
+    <!-- Tactical Mechanic Hint Banner -->
+    <div id="hint-banner" class="hint-banner hidden">
+      <span id="hint-text"></span>
+      <button id="btn-close-hint" class="hint-close" type="button">×</button>
+    </div>
+
+    <!-- Level Editor Toolbar (Shown only in Editor Mode) -->
+    <div id="editor-bar" class="editor-bar hidden">
+      <div class="editor-tools">
+        <button class="ed-tool active" data-tool="concrete" type="button">CONCRETE</button>
+        <button class="ed-tool" data-tool="locked" type="button">LOCKED</button>
+        <button class="ed-tool" data-tool="glass" type="button">GLASS</button>
+        <button class="ed-tool" data-tool="wood" type="button">WOOD</button>
+        <button class="ed-tool" data-tool="foam" type="button">FOAM</button>
+        <button class="ed-tool" data-tool="resonator" type="button">RESONATOR</button>
+        <button class="ed-tool" data-tool="portal" type="button">PORTAL</button>
+        <button class="ed-tool" data-tool="amplifier" type="button">AMP (+)</button>
+        <button class="ed-tool" data-tool="splitter" type="button">PRISM</button>
+        <button class="ed-tool" data-tool="jammer" type="button">JAMMER</button>
+        <button class="ed-tool" data-tool="emitter" type="button">EMITTER</button>
+        <button class="ed-tool" data-tool="target" type="button">TARGET</button>
+        <select id="editor-shape" class="records-select compact-select">
+          <option value="circle">CIRCLE</option>
+          <option value="triangle">TRIANGLE</option>
+          <option value="square">SQUARE</option>
+          <option value="crescent">CRESCENT</option>
+          <option value="diamond">DIAMOND</option>
+          <option value="hexagon">HEXAGON</option>
+          <option value="star">STAR</option>
+          <option value="cross">CROSS</option>
+        </select>
+        <button class="ed-tool danger" data-tool="erase" type="button">ERASE</button>
+      </div>
+      <div class="editor-actions">
+        <button id="btn-ed-clear" class="hud-btn compact" type="button">CLEAR</button>
+        <button id="btn-ed-share" class="hud-btn compact" type="button">SHARE CODE</button>
+        <button id="btn-ed-import" class="hud-btn compact" type="button">IMPORT</button>
+        <button id="btn-ed-test" class="hud-btn primary compact-primary" type="button">TEST LEVEL</button>
+        <button id="btn-ed-exit" class="hud-btn compact" type="button">EXIT</button>
+      </div>
+    </div>
+
+    <!-- Floating Return to Editor button when testing a custom level -->
+    <button id="btn-back-editor" class="hud-btn compact back-editor-btn hidden" type="button">← BACK TO EDITOR</button>
+
+    <!-- Shape Selection Prompt (Unlocks at >= 75% scan) -->
+    <section id="shape-modal" class="shape-modal hidden" aria-hidden="true">
+      <div class="shape-modal-header">
+        <span class="hud-label accent">ECHO SIGNATURE LOCKED</span>
+        <span class="shape-modal-sub">IDENTIFY TARGET SILHOUETTE</span>
+      </div>
+      <div id="shape-options" class="shape-options"></div>
+      <div id="shape-feedback" class="shape-feedback"></div>
+    </section>
+
+    <!-- Level Complete / Daily Complete Modal -->
+    <section id="clear-modal" class="overlay-modal hidden" aria-hidden="true">
+      <div class="modal-card clear-card">
+        <div id="clear-tag" class="hud-label accent">SECTOR MAPPED</div>
+        <h2 id="clear-title" class="modal-title">SIGNATURE CONFIRMED</h2>
+        <div id="clear-stars" class="clear-stars">★★★</div>
+        <p id="clear-desc" class="victory-desc"></p>
+        <p id="clear-record-status" class="record-status"></p>
+        <div class="modal-actions">
+          <button id="btn-clear-menu" class="hud-btn compact" type="button">MENU</button>
+          <button id="btn-replay" class="hud-btn compact" type="button">REPLAY</button>
+          <button id="btn-next-level" class="hud-btn primary" type="button">NEXT SECTOR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Campaign Victory Overlay -->
+    <section id="victory-modal" class="overlay-modal hidden" aria-hidden="true">
+      <div class="modal-card clear-card">
+        <div class="hud-label accent">ALL 50 SECTORS MAPPED</div>
+        <h1 class="victory-title">CRIMSON ECHO COMPLETE</h1>
+        <p class="victory-desc">Every acoustic signature across all 50 sectors has been isolated and identified.</p>
+        <div class="modal-actions">
+          <button id="btn-victory-daily" class="hud-btn compact" type="button">PLAY DAILY</button>
+          <button id="btn-restart" class="hud-btn primary" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Controls -->
+    <footer class="hud-bottom">
+      <div class="hud-hints">
+        <span>HOLD SPACE / BUTTON: OVERDRIVE PULSE</span>
+        <span class="hide-mobile">•</span>
+        <span class="hide-mobile">B: BEAM MODE • DRAG WALLS</span>
+      </div>
+
+      <div class="bottom-actions">
+        <div id="wall-controls" class="wall-controls hidden">
+          <button id="btn-rot-left" class="hud-btn compact" type="button" title="Rotate Selected Wall Left">⟲ -15°</button>
+          <button id="btn-rot-right" class="hud-btn compact" type="button" title="Rotate Selected Wall Right">+15° ⟳</button>
+        </div>
+
+        <button id="btn-beam" class="hud-btn compact" type="button" aria-pressed="false" title="Toggle 360° Ring or Focused Aimed Beam [B]">
+          MODE: 360°
+        </button>
+
+        <button id="btn-pulse" class="hud-btn primary pulse-trigger" type="button">
+          <span class="pulse-btn-content">EMIT PULSE <span class="key-hint">[HOLD SPACE]</span></span>
+          <span id="charge-bar" class="charge-bar"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

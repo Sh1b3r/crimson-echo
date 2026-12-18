@@ -1,0 +1,9 @@
+{
+  "name": "crimson-echo",
+  "version": "1.0.0",
+  "description": "Acoustic echolocation 2D puzzle game with leaderboard database",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js"
+  }
+}
