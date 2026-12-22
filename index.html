@@ -5,7 +5,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Crimson Echo</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="A Daredevil-inspired 2D acoustic echolocation puzzle game. Bounce, refract, and amplify sound waves across 50 sectors, Daily Contracts, Blitz 60s, and a custom Level Editor.">
+  <meta name="theme-color" content="#0a0005">
+
+  <!-- OpenGraph (Telegram / Discord / Social) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Crimson Echo">
+  <meta property="og:title" content="Crimson Echo — Acoustic Echolocation Puzzle">
+  <meta property="og:description" content="Bounce, refract, and amplify neon sonar waves in total darkness to uncover hidden silhouettes across 50 sectors, Daily Contracts, and Blitz 60s.">
+  <meta property="og:image" content="assets/og-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Crimson Echo — Acoustic Echolocation Puzzle sonar preview">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Crimson Echo — Acoustic Echolocation Puzzle">
+  <meta name="twitter:description" content="Bounce, refract, and amplify neon sonar waves in total darkness to uncover hidden silhouettes across 50 sectors, Daily Contracts, and Blitz 60s.">
+  <meta name="twitter:image" content="assets/og-preview.png">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -82,8 +102,9 @@
 
     <!-- Full-Screen Main Menu Overlay -->
     <section id="main-menu" class="overlay-modal" aria-hidden="false">
-      <!-- Optional seamless loop background video (place assets/menu-bg.mp4 to activate) -->
-      <video id="menu-bg-video" class="menu-bg-video" autoplay muted loop playsinline>
+      <!-- Seamless loop background video (WebM first for speed, MP4 fallback) -->
+      <video id="menu-bg-video" class="menu-bg-video" autoplay muted loop playsinline preload="auto">
+        <source src="assets/menu-bg.webm" type="video/webm">
         <source src="assets/menu-bg.mp4" type="video/mp4">
       </video>
       <div class="menu-bg-vignette"></div>

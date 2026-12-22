@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff2a2a" stop-opacity="1"/>
+      <stop offset="55%" stop-color="#ff2a2a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ff2a2a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#0a0005"/>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#e1278a" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#e1278a" stroke-opacity="0.7" stroke-width="2.2" stroke-dasharray="18 6"/>
+  <circle cx="32" cy="32" r="11" fill="none" stroke="#e1278a" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="10" fill="url(#coreGlow)"/>
+  <circle cx="32" cy="32" r="4.2" fill="#ff2a2a"/>
+</svg>
